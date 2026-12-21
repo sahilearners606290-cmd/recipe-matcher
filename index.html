@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<meta name="theme-color"
+content="#22b455">
+<meta name="application-name" content="NutriRise">
+
+<meta name="description"
+content="NutriRise — Eat Smart. Live Better.">
+
+<title>NutriRise — Eat Smart. Live Better.</title>
+
+<link rel="manifest"
+href="manifest.json">
+
+<link rel="stylesheet"
+href="style.css">
+
+<link rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet">
+
+
+<style>
+.scanStatus{display:block;margin-top:10px;color:#287a45;font-size:13px;line-height:1.5}
+.scanReviewPanel{margin:14px 0 20px;padding:16px;background:#fff;border:1px solid #dce8df;border-radius:16px;color:#17251c;box-shadow:0 5px 18px rgba(20,70,35,.07)}
+.scanReviewPanel h3{margin:0 0 6px;font-size:17px;color:#173d27}
+.scanReviewPanel p{margin:0 0 10px;color:#5b6b60;font-size:13px}
+.scanReviewPanel textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd9ce;border-radius:10px;background:#fff;color:#17251c;font:inherit;resize:vertical}
+.scanReviewActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.scanReviewActions button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer}
+#scanAddDetected{background:#238b4c;color:#fff}
+#scanCancelDetected{background:#edf2ee;color:#294333}
+body.dark .scanReviewPanel{background:#17211b;border-color:#35483b;color:#f0f5f1}
+body.dark .scanReviewPanel h3{color:#d8f3df}
+body.dark .scanReviewPanel p{color:#b5c5ba}
+body.dark .scanReviewPanel textarea{background:#101713;color:#f0f5f1;border-color:#506456}
+body.dark #scanCancelDetected{background:#2b3a30;color:#e5eee7}
+
+.recipeImageWrap{width:100%;margin:10px 0 14px;border-radius:14px;overflow:hidden;background:#eef7f0;aspect-ratio:16/9}
+.recipeImage{display:block;width:100%;height:100%;object-fit:cover}
+.recipeImagePlaceholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:120px;font-size:54px;background:linear-gradient(135deg,#e7f7ec,#f8fff9)}
+.recipeActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.recipeActions button{border:0;border-radius:10px;padding:10px 13px;background:#eaf6ee;color:#205b36;font:inherit;font-weight:600;cursor:pointer}
+.nutritionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.nutritionGrid span{display:block;padding:12px;border-radius:12px;background:#edf8f0;line-height:1.7}
+.nutritionPanel small{display:block;line-height:1.5;color:#647267}
+body.dark .recipeImagePlaceholder{background:linear-gradient(135deg,#203629,#17251d)}
+body.dark .recipeActions button,body.dark .nutritionGrid span{background:#263b2d;color:#e8f5eb}
+
+
+
+/* RISE accessible nutrition and voice controls */
+.nutritionShortcut,
+.recipeActions .nutritionBtn,
+#favoriteRecipes .nutritionBtn {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  min-height:46px !important; padding:11px 16px !important;
+  border:1px solid #b9ddc6 !important; border-radius:12px !important;
+  background:#e7f7ec !important; color:#145c32 !important;
+  font-weight:700 !important; font-size:15px !important; opacity:1 !important; cursor:pointer !important;
+}
+body.dark .nutritionShortcut,
+body.dark .recipeActions .nutritionBtn,
+body.dark #favoriteRecipes .nutritionBtn {
+  background:#244b33 !important; border-color:#3f8057 !important; color:#f2fff5 !important;
+}
+.nutritionPanel, .nutritionInline {
+  margin:12px 0; padding:14px; border:1px solid #cce5d4;
+  border-radius:14px; background:#f2fbf4; color:#173d27;
+}
+.nutritionInline[hidden], .nutritionPanel[hidden], .voiceStatus[hidden] { display:none !important; }
+body.dark .nutritionPanel, body.dark .nutritionInline {
+  background:#172b20; border-color:#355b42; color:#effaf1;
+}
+.nutritionPanel p, .nutritionInline p, .nutritionPanel small, .nutritionInline small { color:inherit !important; }
+.voiceStatus { display:block; margin:8px 2px 12px; color:#176b3b; font-size:13px; line-height:1.5; }
+.voiceStatus.error { color:#b42318; }
+body.dark .voiceStatus { color:#9de0b2; }
+body.dark .voiceStatus.error { color:#ff9b9b; }
+
+
+/* RISE premium food-photo visual refresh and independent scanner cards */
+.logo .icon{width:48px;height:48px;border-radius:15px;overflow:hidden;display:grid;place-items:center;background:#eaf6ed}
+.logo .icon img{width:100%;height:100%;object-fit:cover}
+.riseHero{position:relative;overflow:hidden}
+.heroFood{position:absolute;right:6%;bottom:10px;width:150px;height:115px;border-radius:24px;background:url("https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700&auto=format&fit=crop&q=85") center/cover no-repeat;box-shadow:0 12px 30px #0002;transform:rotate(-5deg)}
+.scanIcon{width:54px;height:54px;border-radius:16px;overflow:hidden;flex:0 0 54px}
+.scanIcon img{width:100%;height:100%;object-fit:cover}
+.foodToolsGrid{display:grid;grid-template-columns:1fr;gap:14px;margin:16px 0}
+.foodToolCard{overflow:hidden;border:1px solid #dce9df;border-radius:20px;background:#fff;box-shadow:0 8px 25px #173d2710;color:#183323}
+.foodToolPhoto{display:block;width:100%;height:145px;object-fit:cover}
+.foodToolContent{padding:15px}
+.foodToolContent h3{margin:5px 0 7px;font-size:17px}
+.foodToolContent p{font-size:13px;line-height:1.5;color:#65766a;margin:0 0 12px}
+.foodToolEyebrow{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#21834a}
+.foodToolButton{width:100%;border:0;border-radius:12px;background:#168447;color:white;padding:12px 15px;font:inherit;font-weight:700;cursor:pointer}
+.foodToolButton:disabled{opacity:.6;cursor:wait}
+.foodToolStatus{margin:9px 0 0!important;font-size:12px!important;min-height:0}
+.foodToolStatus.isError{color:#b42318!important}
+.foodToolResult{margin-top:12px;padding:13px;border-radius:13px;background:#f0f8f2;border:1px solid #d8eadc;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.foodToolResult[hidden]{display:none!important}
+.foodToolResult h4{font-size:16px;margin:0 0 8px}
+.foodToolResult ul{margin:5px 0 10px;padding-left:20px}
+.foodToolResult small{display:block;margin-top:10px;color:#5b6d60}
+.freshnessStatusBadge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;margin-bottom:8px;background:#e8f0e9}
+.freshnessStatusBadge.fresh{background:#dff5e5;color:#176b35}.freshnessStatusBadge.spoiled{background:#fde8e7;color:#a32620}.freshnessStatusBadge.uncertain{background:#fff1d6;color:#875b0b}
+.photoNutritionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.photoNutritionGrid span{padding:10px;border-radius:11px;background:#fff;border:1px solid #e1ece3}
+.photoNutritionGrid b,.photoNutritionGrid small{display:block}.photoNutritionGrid b{font-size:18px;color:#18733d}.photoNutritionGrid small{font-size:11px;color:#647267}
+.dietCardPhoto{height:150px;position:relative;margin:-16px -16px 14px;overflow:hidden;border-radius:16px 16px 0 0}
+.dietCardPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.dietCardPhoto .dietTag{position:absolute;left:12px;bottom:12px;background:#102719d9;color:#fff;padding:6px 10px;border-radius:20px;font-size:10px;letter-spacing:.7px}
+.worldDishVisual{height:180px!important;position:relative!important;padding:0!important;overflow:hidden!important;display:block!important}
+.worldDishPhoto{width:100%;height:100%;object-fit:cover;display:block}
+.worldDishCountryBadge{position:absolute;left:12px;bottom:12px;background:#102719d9;color:#fff;padding:7px 12px;border-radius:18px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.recipeImagePlaceholder{background:url("https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1000&auto=format&fit=crop&q=80") center/cover no-repeat!important}
+body.dark .foodToolCard{background:#111b14;border-color:#304637;color:#eef8f0}
+body.dark .foodToolContent p{color:#bdcbbf}
+body.dark .foodToolResult{background:#172b20;border-color:#355b42;color:#effaf1}
+body.dark .foodToolResult small{color:#c2d1c5}
+body.dark .photoNutritionGrid span{background:#203629;border-color:#385642}
+@media(min-width:620px){.foodToolsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.foodToolPhoto{height:170px}}
+@media(max-width:390px){.heroFood{width:104px;height:88px;right:4%;opacity:.95}.riseHero h2{max-width:70%}}
+
+
+/* Final NutriRise layout overrides */
+.riseHero{padding-right:176px;min-height:230px;isolation:isolate}
+.riseHero h2{position:relative;z-index:1;max-width:100%;overflow-wrap:anywhere}
+.heroBrand,.riseHero>p{position:relative;z-index:1}
+.heroFood{z-index:0;right:10px;bottom:12px;width:145px;height:112px}
+@media(min-width:900px){.wrap{width:min(100% - 40px,1180px);max-width:1180px}.riseHero{padding-right:235px;min-height:250px}.riseHero h2{font-size:clamp(26px,3vw,38px);max-width:580px}.heroFood{width:190px;height:145px;right:24px}.quickActions{grid-template-columns:repeat(5,minmax(0,1fr))}.riseDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.riseDashboard>.dashboardHeading,.mealPlanner{grid-column:1/-1}}
+@media(max-width:520px){.riseHero{padding-right:116px;min-height:210px}.riseHero h2{max-width:100%;font-size:clamp(19px,5.4vw,24px)}.heroFood{width:100px;height:82px;right:5px;bottom:12px}}
+
+
+
+/* Recipe duration labels */
+.worldDishTime{display:inline-block;margin:2px 0 10px;padding:7px 10px;border-radius:10px;background:#eef8f1;color:#17633b;font-size:12px;font-weight:700}
+body.dark .worldDishTime{background:#1c3828;color:#b8efca}
+.recipeTimeMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 13px;padding:11px 13px;border-radius:13px;background:#eef8f1;color:#17633b}
+.recipeTimeMeta span{font-weight:700}.recipeTimeMeta small{color:#5c7665;font-size:12px}
+body.dark .recipeTimeMeta{background:#1c3828;color:#b8efca}body.dark .recipeTimeMeta small{color:#c3d7c9}
+
+/* NutriRise 2026: calmer plan dashboard + accessible water tracker */
+.riseDashboard{gap:14px!important;padding:clamp(14px,3vw,24px)!important}
+.dashboardHeading{margin-bottom:2px!important}
+.dashboardBlock{border-radius:20px!important;padding:clamp(15px,3vw,21px)!important;box-shadow:0 5px 20px rgba(18,58,34,.045)!important}
+.waterTracker{background:linear-gradient(135deg,#f0fbf5,#f8fcff)!important;border-color:#d9eee3!important}
+.waterTrackerRow{display:flex;align-items:center;gap:14px;margin:14px 0 7px}
+.waterProgressTrack{height:12px;border-radius:99px;background:#dcebe3;overflow:hidden;flex:1}
+.waterProgressTrack span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#39b978,#58c9d6);transition:width .25s ease}
+.waterTrackerRow strong{font-size:18px;white-space:nowrap;color:#176b42}
+.waterHelp,.waterStatus{margin:6px 0 10px;font-size:13px;color:#65786c}
+.waterActions{display:flex;gap:8px;flex-wrap:wrap}
+.waterActions button{border:0;border-radius:12px;padding:10px 15px;background:#168b50;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.waterActions button:disabled{opacity:.45;cursor:not-allowed}
+.waterActions .waterReset{background:#e8f1eb;color:#3d5b48}
+.plannerAccordion{padding:0!important;overflow:hidden}
+.plannerAccordion>summary{list-style:none;cursor:pointer;padding:18px 20px!important;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.plannerAccordion>summary::-webkit-details-marker{display:none}
+.plannerAccordion>summary:after{content:'＋';font-size:19px;color:#31865a;font-weight:700}
+.plannerAccordion[open]>summary:after{content:'−'}
+.plannerAccordionBody{padding:0 20px 20px}
+.dashboardBlockTitle{margin-bottom:10px!important}
+.nutritionOverview .dashboardNote{font-size:12px;line-height:1.5}
+.nutritionStats{gap:8px!important}
+.nutritionStats>div{border-radius:14px!important;padding:12px 7px!important}
+@media(min-width:900px){.riseDashboard{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}.riseDashboard>.dashboardHeading{grid-column:1/-1}.waterTracker,.nutritionOverview{grid-column:span 1}.mealPlanner{grid-column:1/-1}}
+@media(max-width:520px){.riseDashboard{padding:12px!important;gap:11px!important}.dashboardBlock{padding:15px!important}.plannerAccordion>summary{padding:16px!important}.plannerAccordionBody{padding:0 16px 16px}.waterActions button{flex:1}.nutritionStats>div{min-width:0}}
+body.dark .waterTracker{background:linear-gradient(135deg,#14291f,#15242c)!important;border-color:#315b45!important}
+body.dark .waterProgressTrack{background:#2a4336}
+body.dark .waterTrackerRow strong{color:#9ce5b7}
+body.dark .waterHelp,body.dark .waterStatus{color:#bbd0c1}
+body.dark .waterActions .waterReset{background:#293c30;color:#e3f4e8}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="homePage">
+
+<header>
+
+<div class="logo">
+
+<div class="icon riseLogoMark" aria-hidden="true">
+  <svg viewBox="0 0 48 48"><path d="M24 39V20"/><path d="M23 25C10 25 8 15 9 9c10 0 17 4 16 15"/><path d="M25 30c0-11 7-17 15-17 0 9-4 17-15 17Z"/><path d="M16 39h16"/></svg>
+</div>
+<div class="brandText">
+  <div class="brandEyebrow">NUTRIRISE FOOD COMPANION</div>
+  <h2 id="appTitle">NutriRise</h2>
+  <p id="appSub">Cook smarter. Eat better.</p>
+</div>
+
+</div>
+
+<div class="top">
+
+<button id="langBtn">
+हिन्दी
+</button>
+
+<button id="darkBtn" aria-label="Toggle theme">☀️/🌙</button>
+<button id="riseLoginBtn" type="button">Login</button>
+
+</div>
+
+</header>
+
+<main class="wrap">
+<div id="adBox">
+
+<h3>
+📢 Sponsored
+</h3>
+
+<p>
+Advertisement Space
+</p>
+
+</div>
+
+<div class="riseHero">
+  <div class="heroBrand"><span class="riseMark">🌱</span><div><h1>NutriRise</h1><small>Eat Smart. Live Better.</small></div></div>
+  <h2>Find the Perfect<br>Recipe Instantly</h2>
+  <p>Scan · Search · Cook · Enjoy</p>
+  <div class="heroFood" role="img" aria-label="Fresh healthy meal"></div>
+</div>
+<section class="scanCard" id="scanCard">
+ <div class="scanIcon" aria-hidden="true"> <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=180&auto=format&fit=crop&q=80" alt="" loading="lazy"></div><div class="scanCopy"><b>Scan Ingredients</b><small>Take photo or choose from gallery</small></div>
+ <button class="scanGo" id="scanOpen">➜</button>
+ <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+</section>
+<section class="foodToolsGrid" aria-label="Food photo tools">
+  <article class="foodToolCard freshnessTool">
+    <img class="foodToolPhoto" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=900&auto=format&fit=crop&q=85" alt="Fresh vegetables in a bowl" loading="lazy">
+    <div class="foodToolContent"><span class="foodToolEyebrow">PHOTO AI CHECK</span><h3>Food Freshness Checker</h3><p>Check visible signs of freshness from a photo.</p>
+      <input type="file" id="freshnessFile" accept="image/*" capture="environment" hidden>
+      <button type="button" class="foodToolButton" id="freshnessChoose">Check freshness</button>
+      <p class="foodToolStatus" id="freshnessStatus" aria-live="polite"></p><div class="foodToolResult" id="freshnessResult" hidden></div>
+    </div>
+  </article>
+  <article class="foodToolCard nutritionTool">
+    <img class="foodToolPhoto" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&auto=format&fit=crop&q=85" alt="Colorful healthy meal bowl" loading="lazy">
+    <div class="foodToolContent"><span class="foodToolEyebrow">PHOTO AI ESTIMATE</span><h3>Food Nutrition Scanner</h3><p>Get estimated calories and macros from a meal photo.</p>
+      <input type="file" id="foodNutritionFile" accept="image/*" capture="environment" hidden>
+      <button type="button" class="foodToolButton" id="foodNutritionChoose">Scan nutrition</button>
+      <p class="foodToolStatus" id="foodNutritionStatus" aria-live="polite"></p><div class="foodToolResult" id="foodNutritionResult" hidden></div>
+    </div>
+  </article>
+</section>
+<section class="quickActionsSection" aria-label="Explore NutriRise features">
+ <div class="quickActionsHeading"><span>EXPLORE NUTRIRISE</span><h3>What would you like today?</h3></div>
+ <div class="quickActions">
+  <button class="quickAction" type="button" data-feature="voice" aria-label="Voice Input"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></div><span class="quickLabel" id="quickVoiceLabel">Voice Input</span><small class="quickHint" id="quickVoiceHint">Speak ingredients</small></button>
+  <button class="quickAction" type="button" data-feature="recipes" aria-label="AI Recipe Matcher"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3M9 11h6m-5 4h4"/></svg></div><span class="quickLabel" id="quickRecipeLabel">AI Recipe Matcher</span></button>
+  <button class="quickAction" type="button" data-feature="ingredients" aria-label="Ingredient Scanner"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg></div><span class="quickLabel" id="quickScanLabel">Ingredient Scanner</span></button>
+  <button class="quickAction" type="button" data-feature="nutrition" aria-label="Nutrition Scanner"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m4 7V5m4 11v-4m4 4V7"/></svg></div><span class="quickLabel" id="quickNutritionLabel">Nutrition Scanner</span></button>
+  <button class="quickAction" type="button" data-feature="freshness" aria-label="Freshness Checker"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-8 8-16Z"/><path d="M4 21c2-5 6-8 11-11"/></svg></div><span class="quickLabel" id="quickFreshnessLabel">Freshness Checker</span></button>
+  <button class="quickAction" type="button" data-feature="planner" aria-label="Weekly Meal Planner"><div class="quickIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m-3 3h6"/></svg></div><span class="quickLabel" id="quickPlannerLabel">Weekly Meal Planner</span></button>
+ </div>
+</section>
+
+<section class="riseDashboard card" id="riseDashboard" aria-label="NutriRise daily dashboard">
+  <div class="dashboardHeading">
+    <div><span class="dashboardEyebrow" id="dashboardEyebrow">YOUR DAILY OVERVIEW</span><h2 id="dashboardTitle">Today at a glance</h2></div>
+    <span class="dashboardDate" id="dashboardDate"></span>
+  </div>
+
+  <section class="dashboardBlock waterTracker" aria-label="Water tracker">
+    <div class="dashboardBlockTitle"><div><span class="dashboardIcon">💧</span><b id="waterTitle">Water tracker</b></div><small id="waterGoalLabel">Daily goal: 8 glasses</small></div>
+    <div class="waterTrackerRow"><div class="waterProgressTrack" role="progressbar" aria-label="Water goal progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="waterProgress"><span id="waterProgressFill"></span></div><strong id="waterCount">0 / 8</strong></div>
+    <p class="waterHelp" id="waterHelp">Track your water throughout the day.</p>
+    <div class="waterActions"><button type="button" id="waterAdd">+ Add 1 glass</button><button type="button" id="waterUndo" disabled>Undo</button><button type="button" id="waterReset" class="waterReset">Reset</button></div>
+    <p class="waterStatus" id="waterStatus" aria-live="polite"></p>
+  </section>
+
+  <div class="dashboardBlock nutritionOverview">
+    <div class="dashboardBlockTitle"><div><span class="dashboardIcon">◉</span><b id="dashNutritionTitle">Nutrition snapshot</b></div><small id="dashNutritionSource">From your food photo scans</small></div>
+    <div class="nutritionStats">
+      <div><strong id="dashCalories">0</strong><small>kcal</small><span id="dashCaloriesLabel">Calories</span></div>
+      <div><strong id="dashProtein">0 g</strong><small></small><span id="dashProteinLabel">Protein</span></div>
+      <div><strong id="dashCarbs">0 g</strong><small></small><span id="dashCarbsLabel">Carbs</span></div>
+      <div><strong id="dashFat">0 g</strong><small></small><span id="dashFatLabel">Fat</span></div>
+    </div>
+    <p class="dashboardNote" id="dashNutritionNote">Estimates are saved on this device when you scan a meal. They are not medical measurements.</p>
+    <button type="button" class="dashboardTextBtn" id="dashNutritionReset">Clear today's scan log</button>
+  </div>
+
+  <details class="dashboardBlock mealPlanner plannerAccordion">
+    <summary class="dashboardBlockTitle"><div><span class="dashboardIcon">▦</span><b id="mealPlannerTitle">Weekly meal planner</b></div><small id="mealPlannerSaved">Saved on this device</small></summary>
+    <div class="plannerAccordionBody">
+    <p class="dashboardHelp" id="plannerHelp">Choose a day, add your meals, or let NutriRise AI suggest a simple plan. Save it to keep it on this device.</p>
+    <label class="plannerDayLabel" for="plannerDay" id="plannerDayLabel">Choose a day</label>
+    <select id="plannerDay">
+      <option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option><option value="thu">Thursday</option><option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option>
+    </select>
+    <div class="plannerFields">
+      <label><span id="plannerBreakfastLabel">Breakfast</span><input id="plannerBreakfast" type="text" maxlength="100" placeholder="e.g. Poha and fruit"></label>
+      <label><span id="plannerLunchLabel">Lunch</span><input id="plannerLunch" type="text" maxlength="100" placeholder="e.g. Dal, rice and salad"></label>
+      <label><span id="plannerDinnerLabel">Dinner</span><input id="plannerDinner" type="text" maxlength="100" placeholder="e.g. Roti and vegetables"></label>
+    </div>
+    <div class="plannerActions"><button type="button" id="plannerGenerate">✦ Suggest with AI</button><button type="button" id="plannerSave">Save day's plan</button><button type="button" id="plannerClear" class="plannerClear">Clear</button></div>
+    <p class="plannerStatus" id="plannerStatus" aria-live="polite"></p>
+    </div>
+  </details>
+</section>
+
+<section class="card">
+
+<div class="title">
+
+<h3 id="ingTitle">
+Select Ingredients
+</h3>
+
+<div class="count"
+id="count">
+0
+</div>
+
+</div>
+
+<input
+id="ingredientInput"
+type="text"
+placeholder="Rice, Onion, Tomato">
+<small id="voiceStatus" class="voiceStatus" hidden aria-live="polite"></small>
+
+<input
+id="qtyInput"
+type="number"
+placeholder="Quantity">
+
+<select id="unitSelect">
+
+<option value="">
+Select Unit
+</option>
+
+<option>
+Piece
+</option>
+
+<option>
+Kg
+</option>
+
+<option>
+Gram
+</option>
+
+<option>
+Liter
+</option>
+
+<option>
+ml
+</option>
+
+</select>
+
+<button
+class="btn"
+id="addBtn">
+
+➕ Add Ingredient
+
+</button>
+
+<button
+class="btn"
+id="findBtn">
+
+🔍 Find Matching Recipes
+
+</button>
+
+<button class="nutritionShortcut" id="nutritionShortcut">🔥 Nutrition Information</button>
+<div id="nutritionPanel" class="nutritionPanel" hidden><h3 id="nutritionTitle">🔥 Nutrition Information</h3><p id="nutritionIntro">Approximate nutrition per serving. Actual values depend on portion size and cooking method.</p><div id="nutritionResults" aria-live="polite"></div></div>
+<div
+class="list"
+id="selectedList">
+
+</div>
+
+<div
+id="recipeResults">
+
+</div>
+
+</section>
+
+<section
+class="card">
+
+<h3 class="sectionTitle">
+
+🍚 Categories
+
+</h3>
+
+<div
+class="categories"
+id="categoryList">
+  <div class="cat active"
+data-cat="All">
+All
+</div>
+
+<div class="cat"
+data-cat="Rice">
+Rice
+</div>
+
+<div class="cat"
+data-cat="Vegetable">
+Vegetable
+</div>
+
+<div class="cat"
+data-cat="Paneer">
+Paneer
+</div>
+
+<div class="cat"
+data-cat="Dal">
+Dal
+</div>
+
+<div class="cat"
+data-cat="Breakfast">
+Breakfast
+</div>
+
+<div class="cat"
+data-cat="Egg">
+Egg
+</div>
+
+<div class="cat"
+data-cat="NonVeg">
+NonVeg
+</div>
+
+<div class="cat"
+data-cat="Healthy">
+Healthy
+</div>
+
+<div class="cat"
+data-cat="Drink">
+Drink
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<div id="favPage"
+class="page"
+style="display:none;">
+
+<div class="wrap">
+
+<h2 class="pageTitle">
+
+❤️ Favorites
+
+</h2>
+
+<div id="favoriteRecipes">
+
+<p class="empty">
+
+No favorite recipes yet.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+<div id="dietPage"
+class="page"
+style="display:none;">
+
+<div class="wrap">
+
+<h2 class="pageTitle">
+
+👑 Premium Diet Plans
+
+</h2>
+
+<div id="dietPlans">
+
+</div>
+
+</div>
+
+</div>
+
+<div id="worldPage" class="page" style="display:none;">
+  <div class="wrap">
+    <div class="worldIntro">
+      <p class="eyebrow">🌍 NUTRIRISE EXPLORE</p>
+      <h2 class="pageTitle" id="worldTitle">World Dishes</h2>
+      <p id="worldIntroText">Discover famous dishes from countries around the world.</p>
+    </div>
+    <input id="worldSearch" type="search" placeholder="Search country or dish…" aria-label="Search world dishes">
+    <div id="worldDishGrid" class="worldDishGrid"></div>
+  </div>
+</div>
+
+<div id="storePage"
+class="page"
+style="display:none;">
+
+<div class="wrap">
+
+<h2 class="pageTitle">
+
+🛒 Store
+
+</h2>
+
+<div id="affiliateProducts">
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- NutriRise Smart AI Assistant -->
+<button type="button" id="riseAiLauncher" class="riseAiLauncher" aria-label="Open NutriRise AI Assistant">
+  <span class="riseAiLauncherIcon">✦</span><span id="riseAiLauncherLabel">NutriRise AI</span>
+</button>
+<section id="riseAiPanel" class="riseAiPanel" aria-label="NutriRise AI Assistant" hidden>
+  <div class="riseAiHeader">
+    <div class="riseAiAvatar">✦</div>
+    <div class="riseAiHeading"><strong id="riseAiTitle">NutriRise AI Assistant</strong><small id="riseAiSubtitle">Your smart cooking companion</small></div>
+    <button type="button" id="riseAiClose" class="riseAiClose" aria-label="Close assistant">×</button>
+  </div>
+  <div id="riseAiMessages" class="riseAiMessages" aria-live="polite">
+    <div id="riseAiGreeting" class="riseAiMessage assistant">Hi! I can help you cook and take you directly to any NutriRise section. Try “Open Diet Planner” or ask me a food question.</div>
+  </div>
+  <div class="riseAiSuggestions" id="riseAiSuggestions">
+    <button type="button" data-prompt="Open the Diet Planner">Diet Planner</button>
+    <button type="button" data-prompt="Show my saved recipes">Saved recipes</button>
+    <button type="button" data-prompt="Open World Dishes">World Dishes</button>
+    <button type="button" data-prompt="Open the Food Nutrition Scanner">Nutrition Scanner</button>
+  </div>
+  <form id="riseAiForm" class="riseAiForm">
+    <input id="riseAiInput" type="text" maxlength="500" autocomplete="off" placeholder="Ask NutriRise AI anything…" aria-label="Message NutriRise AI">
+    <button type="submit" id="riseAiSend" aria-label="Send message">➤</button>
+  </form>
+  <p class="riseAiFootnote" id="riseAiFootnote">AI responses can be imperfect. Check important food and health information.</p>
+</section>
+
+
+<nav class="bottomNav">
+
+<button
+id="homeNav"
+class="navBtn active">
+
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Home</span>
+
+</button>
+
+<button
+id="favNav"
+class="navBtn">
+
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z"/></svg><span>Favorites</span>
+
+</button>
+
+<button id="scanNav" class="navBtn" type="button" aria-label="Scan">
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg><span>Scan</span>
+</button>
+<button
+id="dietNav"
+class="navBtn">
+
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 13H5L3 7Z"/><path d="M6 17h12"/></svg><span>Diets</span>
+
+</button>
+
+<button id="worldNav" class="navBtn">
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>World</span>
+</button>
+
+<button
+id="storeNav"
+class="navBtn">
+
+<svg class="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Store</span>
+
+</button>
+
+</nav>
+<script>
+(() => {
+ const n=document.querySelector(".bottomNav");
+ if(!n) return;
+ ["homeNav","worldNav","scanNav","dietNav","favNav"].forEach(id=>{const b=document.getElementById(id);if(b)n.appendChild(b);});
+})();
+</script>
+
+
+<!-- In-app camera scanner -->
+<div class="cameraModal" id="cameraModal" hidden aria-hidden="true">
+  <div class="cameraPanel" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="cameraTop"><div><h2 id="cameraTitle">Scan Ingredients</h2><p>Place your ingredients inside the frame</p></div><button type="button" id="cameraClose" class="cameraClose" aria-label="Close camera">✕</button></div>
+    <div class="cameraViewport" id="cameraViewport">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <img id="cameraPreview" alt="Captured ingredients preview" hidden>
+      <div class="cameraFrame" aria-hidden="true"></div>
+      <div class="cameraMessage" id="cameraMessage" hidden></div>
+    </div>
+    <canvas id="cameraCanvas" hidden></canvas>
+    <div class="cameraActions">
+      <button type="button" id="cameraGallery" class="cameraSecondary">Choose from gallery</button>
+      <button type="button" id="cameraCapture" class="cameraCapture">●</button>
+      <button type="button" id="cameraRetake" class="cameraSecondary" hidden>Retake</button>
+      <button type="button" id="cameraUse" class="cameraPrimary" hidden>Use Photo</button>
+    </div>
+    <p class="cameraHint" id="cameraHint">Camera access is required. Allow permission when your browser asks.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const modal = $('cameraModal'), video = $('cameraVideo'), preview = $('cameraPreview');
+  const capture = $('cameraCapture'), retake = $('cameraRetake'), usePhoto = $('cameraUse');
+  const hint = $('cameraHint'), message = $('cameraMessage'), fileInput = $('scanFile');
+  let stream = null, capturedBlob = null;
+
+  async function stopCamera() {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null; video.srcObject = null;
+  }
+  function showMessage(text) { message.textContent = text; message.hidden = false; }
+  function clearPreview() {
+    preview.hidden = true; preview.removeAttribute('src');
+    video.hidden = false; capture.hidden = false; retake.hidden = true; usePhoto.hidden = true;
+    capturedBlob = null;
+  }
+  async function startCamera() {
+    clearPreview(); message.hidden = true;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showMessage('In-app camera needs HTTPS and a browser that supports camera access.');
+      hint.textContent = 'Use the gallery option below, or open the deployed HTTPS site in Chrome.';
+      capture.hidden = true; return;
+    }
+    try {
+      await stopCamera();
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = stream; await video.play();
+      hint.textContent = 'Keep the ingredients well lit and tap the round button to capture.';
+      capture.hidden = false;
+    } catch (err) {
+      console.error('Camera error:', err);
+      capture.hidden = true;
+      const reason = err?.name === 'NotAllowedError' ? 'Camera permission was denied.' : err?.name === 'NotFoundError' ? 'No camera was found on this device.' : 'Could not open the camera.';
+      showMessage(reason + ' You can still choose a photo from your gallery.');
+      hint.textContent = 'Check browser camera permission and try again.';
+    }
+  }
+  async function openCamera() {
+    modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('camera-open');
+    await startCamera();
+  }
+  async function closeCamera() {
+    await stopCamera(); modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('camera-open');
+  }
+  $('scanOpen')?.addEventListener('click', openCamera);
+  $('cameraClose')?.addEventListener('click', closeCamera);
+  $('cameraGallery')?.addEventListener('click', () => fileInput.click());
+  fileInput?.addEventListener('change', async () => {
+    const file = fileInput.files?.[0]; if (!file) return;
+    await stopCamera(); capturedBlob = file;
+    preview.src = URL.createObjectURL(file); preview.hidden = false; video.hidden = true;
+    capture.hidden = true; retake.hidden = false; usePhoto.hidden = false; message.hidden = true;
+    hint.textContent = 'Photo selected. Tap Use Photo to keep it for ingredient recognition.';
+  });
+  capture?.addEventListener('click', () => {
+    if (!video.videoWidth || !video.videoHeight) return;
+    const canvas = $('cameraCanvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(async blob => {
+      if (!blob) { showMessage('Could not capture photo. Please try again.'); return; }
+      capturedBlob = blob; preview.src = URL.createObjectURL(blob); preview.hidden = false; video.hidden = true;
+      capture.hidden = true; retake.hidden = false; usePhoto.hidden = false; await stopCamera();
+      hint.textContent = 'Photo captured. Tap Use Photo to continue.';
+    }, 'image/jpeg', .88);
+  });
+  retake?.addEventListener('click', startCamera);
+  usePhoto?.addEventListener('click', async () => {
+    if (!capturedBlob) return;
+    const imageToScan = capturedBlob;
+    await closeCamera();
+    if (typeof window.riseScanIngredients === 'function') {
+      await window.riseScanIngredients(imageToScan);
+    } else {
+      const card = $('scanCard');
+      let status = $('scanStatus');
+      if (!status) { status = document.createElement('small'); status.id = 'scanStatus'; status.className = 'scanStatus'; card.appendChild(status); }
+      status.textContent = 'Scanner is loading. Please refresh and try again.';
+    }
+  });
+  $('nutritionShortcut')?.addEventListener('click', () => { if (typeof showNutrition === 'function') showNutrition(null); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeCamera(); });
+})();
+</script>
+<script src="data.js"></script>
+
+<script src="app.js"></script>
+<script>
+/* RISE navigation: robust, explicit toggles for Explore and Plan hubs. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const home = $('homePage');
+  const main = home?.querySelector('main.wrap');
+  const bottom = document.querySelector('.bottomNav');
+  if (!home || !main || !bottom) return;
+
+  const makeHub = (id, title, subtitle) => {
+    let page = $(id);
+    if (!page) {
+      page = document.createElement('section');
+      page.id = id;
+      page.className = 'riseHubPage';
+      page.hidden = true;
+      page.innerHTML = `<div class="hubWrap"><div class="hubHeading"><span class="hubEyebrow">NUTRIRISE FOOD COMPANION</span><h1>${title}</h1><p>${subtitle}</p></div><div class="hubContent"></div></div>`;
+      document.body.insertBefore(page, $('favPage'));
+    }
+    return page.querySelector('.hubContent');
+  };
+
+  const scanContent = makeHub('scanHubPage', 'Scan & Analyze', 'Use NutriRise AI tools to understand ingredients and food.');
+  const exploreContent = makeHub('exploreHubPage', 'Explore', 'Discover dishes and useful kitchen products.');
+  const planContent = makeHub('planHubPage', 'Your Plan', 'Your nutrition and meal planning in one place.');
+  const savedContent = makeHub('savedHubPage', 'Saved', 'Your favorite recipes in one place.');
+
+  const move = (node, parent) => { if (node && parent && node.parentElement !== parent) parent.appendChild(node); };
+  const scanNodes = [
+    $('scanCard'), main.querySelector('.foodToolsGrid'),
+    ...Array.from(main.querySelectorAll(':scope > .card')).filter(node => node.id !== 'riseDashboard')
+  ].filter(Boolean);
+  scanNodes.forEach(node => move(node, scanContent));
+
+  const dashboard = $('riseDashboard');
+  const dietPage = $('dietPage');
+  const favPage = $('favPage');
+  const worldPage = $('worldPage');
+  const storePage = $('storePage');
+  move(dashboard, planContent);
+  move(dietPage, planContent);
+  move(favPage, savedContent);
+  move(worldPage, exploreContent);
+  move(storePage, exploreContent);
+
+  const addTabs = (parent, html) => {
+    let tabs = parent.querySelector('.hubTabs');
+    if (!tabs) {
+      tabs = document.createElement('div');
+      tabs.className = 'hubTabs';
+      tabs.innerHTML = html;
+      parent.insertBefore(tabs, parent.firstChild);
+    }
+    return tabs;
+  };
+  addTabs(exploreContent, '<button type="button" class="hubTab active" id="exploreWorldTab">World Dishes</button><button type="button" class="hubTab" id="exploreStoreTab">Kitchen Store</button>');
+  addTabs(planContent, '<button type="button" class="hubTab active" id="planOverviewTab">Overview</button><button type="button" class="hubTab" id="planDietsTab">Diet Plans</button>');
+
+  const setVisible = (node, visible) => {
+    if (!node) return;
+    node.hidden = !visible;
+    node.style.display = visible ? 'block' : 'none';
+    node.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  };
+  const setActiveTab = (activeId, otherId) => {
+    const active = $(activeId), other = $(otherId);
+    active?.classList.add('active');
+    other?.classList.remove('active');
+    active?.setAttribute('aria-pressed', 'true');
+    other?.setAttribute('aria-pressed', 'false');
+  };
+
+  function showExplore(which) {
+    const showStore = which === 'store';
+    setVisible(worldPage, !showStore);
+    setVisible(storePage, showStore);
+    setActiveTab(showStore ? 'exploreStoreTab' : 'exploreWorldTab', showStore ? 'exploreWorldTab' : 'exploreStoreTab');
+    try {
+      if (showStore) window.loadStore?.();
+      else window.renderWorldDishes?.();
+    } catch (error) { console.error('RISE Explore tab:', error); }
+  }
+  function showPlan(which) {
+    const showDiets = which === 'diets';
+    setVisible(dashboard, !showDiets);
+    setVisible(dietPage, showDiets);
+    setActiveTab(showDiets ? 'planDietsTab' : 'planOverviewTab', showDiets ? 'planOverviewTab' : 'planDietsTab');
+    try { if (showDiets) window.loadDietPlans?.(); }
+    catch (error) { console.error('RISE Diet Plans tab:', error); }
+  }
+
+  // Use direct click properties so legacy handlers cannot override these toggles.
+  $('exploreWorldTab').onclick = event => { event.preventDefault(); event.stopPropagation(); showExplore('world'); };
+  $('exploreStoreTab').onclick = event => { event.preventDefault(); event.stopPropagation(); showExplore('store'); };
+  $('planOverviewTab').onclick = event => { event.preventDefault(); event.stopPropagation(); showPlan('overview'); };
+  $('planDietsTab').onclick = event => { event.preventDefault(); event.stopPropagation(); showPlan('diets'); };
+
+  const nav = { home: $('homeNav'), explore: $('worldNav'), scan: $('scanNav'), plan: $('dietNav'), saved: $('favNav') };
+  const pages = { home, explore: $('exploreHubPage'), scan: $('scanHubPage'), plan: $('planHubPage'), saved: $('savedHubPage') };
+  window.riseNavigate = function(key) {
+    if (key === 'store') { window.riseNavigate('explore'); showExplore('store'); return; }
+    if (!pages[key]) return;
+    Object.entries(pages).forEach(([name, page]) => setVisible(page, name === key));
+    document.querySelectorAll('.bottomNav .navBtn').forEach(button => button.classList.remove('active'));
+    nav[key]?.classList.add('active');
+    if (key === 'explore') showExplore('world');
+    if (key === 'plan') showPlan('overview');
+    if (key === 'saved') { try { window.loadFavorites?.(); } catch (error) { console.error('RISE Favorites:', error); } }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  Object.entries(nav).forEach(([key, button]) => {
+    if (!button) return;
+    button.type = 'button';
+    button.onclick = event => { event.preventDefault(); event.stopPropagation(); window.riseNavigate(key); };
+  });
+  $('storeNav')?.setAttribute('hidden', '');
+  $('storeNav')?.setAttribute('aria-hidden', 'true');
+
+  document.querySelectorAll('.quickActions .quickAction').forEach(button => {
+    button.addEventListener('click', event => {
+      event.stopImmediatePropagation();
+      const feature = button.dataset.feature;
+      if (feature === 'voice') { window.riseNavigate('scan'); setTimeout(() => window.startVoiceInput?.(), 120); }
+      else if (feature === 'recipes') { window.riseNavigate('scan'); setTimeout(() => $('ingredientInput')?.focus(), 120); }
+      else if (feature === 'ingredients') { window.riseNavigate('scan'); setTimeout(() => $('scanOpen')?.click(), 120); }
+      else if (feature === 'nutrition') { window.riseNavigate('scan'); setTimeout(() => $('foodNutritionChoose')?.click(), 120); }
+      else if (feature === 'freshness') { window.riseNavigate('scan'); setTimeout(() => $('freshnessChoose')?.click(), 120); }
+      else if (feature === 'planner') window.riseNavigate('plan');
+    }, true);
+  });
+
+  // Ensure the hub tabs remain tappable above their content on touch screens.
+  document.querySelectorAll('.hubTabs, .hubTab').forEach(el => {
+    el.style.pointerEvents = 'auto';
+    el.style.touchAction = 'manipulation';
+  });
+  window.riseNavigate('home');
+})();
+</script>
+
+
+
+
+
+<!-- RISE Firebase Login - improved error handling -->
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyDAgbbboTcB5v8ouFmYMcqoQwPbssNIFXM",
+  authDomain: "rise-recipe-matcher.firebaseapp.com",
+  projectId: "rise-recipe-matcher",
+  storageBucket: "rise-recipe-matcher.firebasestorage.app",
+  messagingSenderId: "30804125537",
+  appId: "1:30804125537:web:fe594919a52d86e48c4720",
+  measurementId: "G-FC1N25H82J"
+};
+
+const loginBtn = document.getElementById("riseLoginBtn");
+
+let auth = null;
+let googleProvider = null;
+let authSDK = null;
+
+async function setupFirebase() {
+  const [appSDK, authenticationSDK, firestoreSDK] =
+    await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+    ]);
+
+  const app = appSDK.getApps().length
+    ? appSDK.getApp()
+    : appSDK.initializeApp(firebaseConfig);
+
+  authSDK = authenticationSDK;
+  auth = authSDK.getAuth(app);
+  googleProvider = new authSDK.GoogleAuthProvider();
+
+  window.riseFirebase = {
+    app,
+    auth,
+    googleProvider,
+    db: firestoreSDK.getFirestore(app)
+  };
+
+  authSDK.onAuthStateChanged(auth, user => {
+    window.riseIsLoggedIn = !!user;
+    if (loginBtn) {
+      const hi = localStorage.getItem("language") === "hi";
+      loginBtn.textContent = user ? (hi ? "लॉग आउट" : "Logout") : (hi ? "लॉग इन" : "Login");
+      loginBtn.title = user
+        ? (user.email || (hi ? "साइन इन है" : "Signed in"))
+        : (hi ? "Google से साइन इन करें" : "Sign in with Google");
+    }
+  });
+
+  const redirectPending =
+  sessionStorage.getItem("riseGoogleRedirect") === "1";
+
+
+  return true;
+}
+
+const firebaseReady = setupFirebase().catch(error => {
+  console.error("Firebase setup failed:", error);
+  return false;
+});
+
+loginBtn?.addEventListener("click", async () => {
+  loginBtn.disabled = true;
+
+  try {
+    const ready = await firebaseReady;
+
+    if (!ready || !auth) {
+      throw new Error("Firebase could not load. Check internet and refresh.");
+    }
+
+    if (auth.currentUser) {
+  await authSDK.signOut(auth);
+} else {
+  const result = await authSDK.signInWithPopup(auth, googleProvider);
+  alert("Login successful: " + result.user.email);
+    }
+
+  } catch (error) {
+    console.error("RISE login error:", error);
+    alert("Login error: " + (error.message || "Please try again."));
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+</script>
+
+
+
+
+</body>
+
+</html>
